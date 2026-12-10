@@ -15,8 +15,13 @@ import java.util.Map;
 final class RitmoController {
     private final RitmoService service;
 
-    RitmoController(RitmoService service) {
+    private final AthleteService athletes;
+    private final OnboardingService onboarding;
+
+    RitmoController(RitmoService service, AthleteService athletes, OnboardingService onboarding) {
         this.service = service;
+        this.athletes = athletes;
+        this.onboarding = onboarding;
     }
 
     @GetMapping("/session")
@@ -64,6 +69,46 @@ final class RitmoController {
         return response(Map.of("ok", true));
     }
 
+    @GetMapping("/onboarding")
+    ResponseEntity<?> onboarding(HttpServletRequest request) {
+        var session = authenticatedSession(request);
+        synchronized (session) {
+            return response(athletes.catalog(session));
+        }
+    }
+
+    @PostMapping("/onboarding")
+    ResponseEntity<?> onboarding(@RequestBody JsonNode input, HttpServletRequest request) {
+        requireSameOrigin(request);
+        var session = authenticatedSession(request);
+        synchronized (session) {
+            return response(onboarding.complete(session, input));
+        }
+    }
+
+    @GetMapping("/metas/{metaId}/athlete")
+    ResponseEntity<?> athlete(@PathVariable String metaId, HttpServletRequest request) {
+        var session = authenticatedSession(request);
+        synchronized (session) {
+            return response(athletes.load(session, metaId));
+        }
+    }
+
+    @PutMapping("/metas/{metaId}/athlete")
+    ResponseEntity<?> athlete(@PathVariable String metaId, @RequestBody JsonNode input, HttpServletRequest request) {
+        requireSameOrigin(request);
+        var session = authenticatedSession(request);
+        synchronized (session) {
+            athletes.save(session, metaId, input);
+            return response(athletes.load(session, metaId));
+        }
+    }
+
+    private HttpSession authenticatedSession(HttpServletRequest request) {
+        var session = request.getSession(false);
+        if (session == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Inicia sesión para continuar.");
+        return session;
+    }
     private void requireSameOrigin(HttpServletRequest request) {
         var fetchSite = request.getHeader("Sec-Fetch-Site");
         var origin = request.getHeader("Origin");

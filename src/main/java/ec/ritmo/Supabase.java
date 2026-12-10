@@ -59,6 +59,11 @@ final class Supabase {
                     : data.path("message").asText(data.path("msg").asText("No se pudo completar la operación."));
             var code = data == null ? "" : data.path("code").asText();
             var authCode = data == null ? "" : data.path("error_code").asText();
+            if ("PGRST205".equals(code) && (path.startsWith("/rest/v1/atletas")
+                    || path.startsWith("/rest/v1/referencias_atleta"))) {
+                throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "El catálogo de atletas aún no está configurado en la base de datos.");
+            }
             if (e.getStatusCode().value() == 401 || "bad_jwt".equals(authCode)
                     || "PGRST301".equals(code) || (token != null && message.startsWith("invalid JWT"))) {
                 throw new ApiException(HttpStatus.UNAUTHORIZED, "La sesión ha caducado. Inicia sesión nuevamente.");

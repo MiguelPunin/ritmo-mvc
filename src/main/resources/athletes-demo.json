@@ -1,0 +1,327 @@
+[
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000101",
+    "name": "Arnold Schwarzenegger",
+    "discipline": "Golden Era / Clásico",
+    "height_cm": 190,
+    "notes": "Peso de competición de referencia: 106,5 kg.",
+    "selectable": true,
+    "source": "Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.",
+    "medidas_atleta": [
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001011",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000101",
+        "label": "Peso corporal",
+        "kind": "PESO",
+        "unit": "kg",
+        "value": 106.5,
+        "measure_key": "weight"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001012",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000101",
+        "label": "Pecho",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 145,
+        "measure_key": "chest"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001013",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000101",
+        "label": "Brazo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 56,
+        "measure_key": "arm"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001014",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000101",
+        "label": "Cintura",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 78,
+        "measure_key": "waist"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001015",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000101",
+        "label": "Muslo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 72.5,
+        "measure_key": "thigh"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001016",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000101",
+        "label": "Pantorrilla",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 51,
+        "measure_key": "calf"
+      }
+    ]
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000102",
+    "name": "Chris Bumstead",
+    "discipline": "Classic Physique",
+    "height_cm": 185,
+    "notes": "Peso de competición de referencia: 105 kg.",
+    "selectable": true,
+    "source": "Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.",
+    "medidas_atleta": [
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001021",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000102",
+        "label": "Peso corporal",
+        "kind": "PESO",
+        "unit": "kg",
+        "value": 105,
+        "measure_key": "weight"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001022",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000102",
+        "label": "Pecho",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 130,
+        "measure_key": "chest"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001023",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000102",
+        "label": "Brazo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 52,
+        "measure_key": "arm"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001024",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000102",
+        "label": "Cintura",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 76,
+        "measure_key": "waist"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001025",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000102",
+        "label": "Muslo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 76,
+        "measure_key": "thigh"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001026",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000102",
+        "label": "Pantorrilla",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 51,
+        "measure_key": "calf"
+      }
+    ]
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000103",
+    "name": "Ronnie Coleman",
+    "discipline": "Culturismo Open",
+    "height_cm": 180,
+    "notes": "Peso de competición de referencia: 136 kg.",
+    "selectable": true,
+    "source": "Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.",
+    "medidas_atleta": [
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001031",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000103",
+        "label": "Peso corporal",
+        "kind": "PESO",
+        "unit": "kg",
+        "value": 136,
+        "measure_key": "weight"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001032",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000103",
+        "label": "Pecho",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 148,
+        "measure_key": "chest"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001033",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000103",
+        "label": "Brazo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 61,
+        "measure_key": "arm"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001034",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000103",
+        "label": "Cintura",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 89,
+        "measure_key": "waist"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001035",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000103",
+        "label": "Muslo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 90,
+        "measure_key": "thigh"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001036",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000103",
+        "label": "Pantorrilla",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 56,
+        "measure_key": "calf"
+      }
+    ]
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000104",
+    "name": "David Laid",
+    "discipline": "Estética / Fuerza",
+    "height_cm": 188,
+    "notes": "Peso habitual de referencia: 91 kg.",
+    "selectable": true,
+    "source": "Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.",
+    "medidas_atleta": [
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001041",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000104",
+        "label": "Peso corporal",
+        "kind": "PESO",
+        "unit": "kg",
+        "value": 91,
+        "measure_key": "weight"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001042",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000104",
+        "label": "Pecho",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 120,
+        "measure_key": "chest"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001043",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000104",
+        "label": "Brazo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 45.5,
+        "measure_key": "arm"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001044",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000104",
+        "label": "Cintura",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 76,
+        "measure_key": "waist"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001045",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000104",
+        "label": "Muslo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 63.5,
+        "measure_key": "thigh"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001046",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000104",
+        "label": "Pantorrilla",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 40.5,
+        "measure_key": "calf"
+      }
+    ]
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000105",
+    "name": "Jeff Seid",
+    "discipline": "Men’s Physique",
+    "height_cm": 183,
+    "notes": "Peso de referencia de la tabla proporcionada: 94 kg.",
+    "selectable": true,
+    "source": "Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.",
+    "medidas_atleta": [
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001051",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000105",
+        "label": "Peso corporal",
+        "kind": "PESO",
+        "unit": "kg",
+        "value": 94,
+        "measure_key": "weight"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001052",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000105",
+        "label": "Pecho",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 125,
+        "measure_key": "chest"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001053",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000105",
+        "label": "Brazo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 46,
+        "measure_key": "arm"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001054",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000105",
+        "label": "Cintura",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 75,
+        "measure_key": "waist"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001055",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000105",
+        "label": "Muslo",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 65,
+        "measure_key": "thigh"
+      },
+      {
+        "id": "bbbbbbbb-0000-4000-8000-000000001056",
+        "athlete_id": "aaaaaaaa-0000-4000-8000-000000000105",
+        "label": "Pantorrilla",
+        "kind": "PERIMETRO",
+        "unit": "cm",
+        "value": 42.5,
+        "measure_key": "calf"
+      }
+    ]
+  }
+]

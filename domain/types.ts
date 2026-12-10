@@ -1,7 +1,8 @@
-export type Role = "cliente" | "entrenador";
+export type Role = "cliente";
 export type GoalType =
   | "BAJAR_PESO"
   | "GANAR_MASA"
+  | "RECOMPOSICION"
   | "DEFINIR"
   | "MEJORAR_FUERZA"
   | "MANTENER_HABITOS";
@@ -12,8 +13,8 @@ export interface Usuario {
   id: string;
   name: string;
   role: Role;
-  trainer_id: string | null;
   timezone: string;
+  height_cm?: number;
 }
 export const trainingDays = [
   "Lunes",
@@ -52,6 +53,7 @@ export interface Meta {
   start_date: string;
   end_date: string;
   reported_weight_kg?: number | null;
+  onboarding_complete?: boolean;
   goal_details?: string;
   training_plan?: TrainingSession[];
   exercise_days: number;
@@ -59,14 +61,12 @@ export interface Meta {
   sleep_days: number;
   sleep_min: number;
   sleep_max: number;
-  observation: string;
-  observation_author: string | null;
-  observation_at: string | null;
 }
 export interface Indicador {
   id: string;
   meta_id: string;
   kind: IndicatorKind;
+  measure_key?: string;
   name: string;
   unit: string;
   initial: number;
@@ -109,13 +109,6 @@ export interface RegistroSueno {
   start: string;
   end: string;
 }
-export interface ConsumoSustancia {
-  id: string;
-  meta_id: string;
-  date: string;
-  name: string;
-  amount: string;
-}
 export interface State {
   usuarios: Usuario[];
   metas: Meta[];
@@ -124,7 +117,6 @@ export interface State {
   ejercicios: RegistroEjercicio[];
   alimentos: RegistroAlimentacion[];
   suenos: RegistroSueno[];
-  sustancias: ConsumoSustancia[];
 }
 export type Table = keyof State;
 export interface Context {
@@ -135,6 +127,7 @@ export interface Context {
 export const goalLabels: Record<GoalType, string> = {
   BAJAR_PESO: "Bajar de peso",
   GANAR_MASA: "Ganar masa muscular",
+  RECOMPOSICION: "Recomposición corporal",
   DEFINIR: "Definir y tonificar",
   MEJORAR_FUERZA: "Mejorar fuerza",
   MANTENER_HABITOS: "Mantener hábitos",
@@ -153,5 +146,4 @@ export const emptyState = (): State => ({
   ejercicios: [],
   alimentos: [],
   suenos: [],
-  sustancias: [],
 });

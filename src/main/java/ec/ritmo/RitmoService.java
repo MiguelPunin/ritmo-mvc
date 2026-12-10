@@ -9,7 +9,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -18,9 +17,9 @@ import java.util.UUID;
 
 @Service
 final class RitmoService {
-    static final List<String> RECORDS = List.of("ejercicios", "alimentos", "suenos", "mediciones", "sustancias");
+    static final List<String> RECORDS = List.of("ejercicios", "alimentos", "suenos", "mediciones");
     static final List<String> TABLES = List.of("usuarios", "metas", "indicadores", "mediciones",
-            "ejercicios", "alimentos", "suenos", "sustancias");
+            "ejercicios", "alimentos", "suenos");
 
     record Context(JsonNode user, ObjectNode state, boolean demo, boolean configured) {}
     private record Login(String access, String refresh, String userId) {}
@@ -61,9 +60,10 @@ final class RitmoService {
     void demo(HttpSession session, JsonNode input) {
         if (configured()) throw new ApiException(HttpStatus.FORBIDDEN, "Usa una cuenta para iniciar sesión.");
         String role = input.path("role").asText("cliente");
-        if (!List.of("cliente", "entrenador").contains(role)) throw new ApiException("Perfil inválido.");
+        if (!List.of("cliente").contains(role)) throw new ApiException("Perfil inválido.");
         if (session.getAttribute("demo") == null || input.path("reset").asBoolean()) {
             session.setAttribute("demo", seed());
+            session.removeAttribute("athleteReferences");
         }
         session.setAttribute("role", role);
         session.removeAttribute("login");
@@ -90,17 +90,15 @@ final class RitmoService {
         var scoped = json.createObjectNode();
         TABLES.forEach(scoped::putArray);
         String id = user.path("id").asText();
-        boolean trainer = user.path("role").asText().equals("entrenador");
+        if (!"cliente".equals(user.path("role").asText())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Este perfil ya no está disponible.");
+        }
         for (var row : rows(state, "usuarios")) {
-            if (id.equals(row.path("id").asText()) || (trainer
-                    ? id.equals(row.path("trainer_id").asText())
-                    : row.path("id").asText().equals(user.path("trainer_id").asText()))) {
-                array(scoped, "usuarios").add(row);
-            }
+            if (id.equals(row.path("id").asText())) array(scoped, "usuarios").add(row);
         }
         for (var row : rows(state, "metas")) {
             var client = row.path("client_id").asText();
-            if (id.equals(client) || (trainer && find(scoped, "usuarios", client) != null)) array(scoped, "metas").add(row);
+            if (id.equals(client)) array(scoped, "metas").add(row);
         }
         for (var table : TABLES.subList(2, TABLES.size())) {
             for (var row : rows(state, table)) {
@@ -112,6 +110,9 @@ final class RitmoService {
 
     void apply(HttpSession session, JsonNode input) {
         var context = context(session);
+        if (java.util.Set.of("propose", "activate", "observe").contains(input.path("action").asText())) {
+            throw new ApiException("Configura tu meta desde el onboarding automático.");
+        }
         var change = commands.prepare(input, context.user, context.state);
         if (context.demo) {
             var state = (ObjectNode) session.getAttribute("demo");
@@ -126,20 +127,18 @@ final class RitmoService {
             } else {
                 array.add(change.row());
             }
-            if (change.indicators() != null) array(state, "indicadores").addAll(change.indicators());
             return;
         }
         var token = ((Login) session.getAttribute("login")).access;
-        if (change.indicators() != null) {
-            db.request(HttpMethod.POST, "/rest/v1/rpc/activar_meta", token,
-                    Map.of("p_meta", change.row(), "p_indicadores", change.indicators()));
-            return;
-        }
         var method = change.row() == null ? HttpMethod.DELETE : change.existing() ? HttpMethod.PATCH : HttpMethod.POST;
         var path = "/rest/v1/" + change.table() + (change.existing() ? "?id=eq." + change.id() : "");
         db.request(method, path, token, change.row());
     }
 
+    JsonNode database(HttpSession session, HttpMethod method, String path, Object body) {
+        var login = access(session);
+        return db.request(method, path, login.access, body);
+    }
     private Login access(HttpSession session) {
         if (!(session.getAttribute("login") instanceof Login login)) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Inicia sesión para continuar.");
@@ -184,22 +183,14 @@ final class RitmoService {
         TABLES.forEach(state::putArray);
         var today = LocalDate.now(ZoneId.of("America/Guayaquil"));
         var start = today.with(java.time.DayOfWeek.MONDAY).minusWeeks(1);
-        var trainer = "11111111-1111-4111-8111-111111111111";
         var client = "22222222-2222-4222-8222-222222222222";
-        var other = "33333333-3333-4333-8333-333333333333";
         var goal = "44444444-4444-4444-8444-444444444444";
         var indicator = "55555555-5555-4555-8555-555555555555";
-        array(state, "usuarios").addObject().put("id", trainer).put("role", "entrenador")
-                .put("name", "Daniela Torres").putNull("trainer_id").put("timezone", "America/Guayaquil");
         array(state, "usuarios").addObject().put("id", client).put("role", "cliente")
-                .put("name", "Miguel Andrés Punin").put("trainer_id", trainer).put("timezone", "America/Guayaquil");
-        array(state, "usuarios").addObject().put("id", other).put("role", "cliente")
-                .put("name", "Sofía Andrade").put("trainer_id", trainer).put("timezone", "America/Guayaquil");
+                .put("name", "Miguel Andrés Punin").put("timezone", "America/Guayaquil");
         array(state, "metas").addObject().put("id", goal).put("client_id", client).put("type", "MEJORAR_FUERZA")
                 .put("status", "activa").put("start_date", start.toString()).put("end_date", start.plusDays(55).toString())
-                .put("exercise_days", 4).put("food_days", 6).put("sleep_days", 5).put("sleep_min", 7).put("sleep_max", 9)
-                .put("observation", "Buen comienzo. Mantén la técnica en cada repetición.")
-                .put("observation_author", trainer).put("observation_at", Instant.now().toString());
+                .put("exercise_days", 4).put("food_days", 6).put("sleep_days", 5).put("sleep_min", 7).put("sleep_max", 9);
         array(state, "indicadores").addObject().put("id", indicator).put("meta_id", goal).put("kind", "FUERZA")
                 .put("name", "Press de banca").put("unit", "kg").put("initial", 20).put("target", 30)
                 .put("exercise", "Press de banca").put("technique", "Barra al pecho, recorrido completo")

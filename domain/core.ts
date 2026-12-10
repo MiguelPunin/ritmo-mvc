@@ -131,7 +131,11 @@ function indicatorProgress(
             0,
             Math.min(
               100,
-              ((current - i.initial) / (i.target - i.initial)) * 100,
+              i.target === i.initial
+                ? current === i.target
+                  ? 100
+                  : 0
+                : ((current - i.initial) / (i.target - i.initial)) * 100,
             ),
           ),
   };
