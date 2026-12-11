@@ -63,7 +63,7 @@ export default function Onboarding({
   onLogout: () => void;
 }) {
   const [step, setStep] = useState(0);
-  const [type, setType] = useState("BAJAR_PESO");
+  const [type, setType] = useState("GANAR_MASA");
   const [height, setHeight] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
   const [athleteId, setAthleteId] = useState("");

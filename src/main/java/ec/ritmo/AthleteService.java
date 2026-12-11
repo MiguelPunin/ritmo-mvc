@@ -30,7 +30,9 @@ final class AthleteService {
         }
     }
 
+    // Consulta los atletas disponibles y sus medidas para la seleccion inicial del cliente.
     JsonNode catalog(HttpSession session) {
+        // Carga el usuario autenticado y los datos a los que tiene acceso.
         var context = ritmo.context(session);
         if (!"cliente".equals(context.user().path("role").asText())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "El onboarding corresponde al cliente.");
@@ -51,8 +53,10 @@ final class AthleteService {
     void storeDemoReference(HttpSession session, String metaId, ObjectNode reference) {
         referenceStore(session).set(metaId, reference);
     }
+    // Coordina los datos del dashboard: meta accesible, referencia, comparaciones y resumen.
     ObjectNode load(HttpSession session, String rawMetaId) {
         var metaId = AthleteComparison.uuid(rawMetaId);
+        // Carga el usuario autenticado y los datos a los que tiene acceso.
         var context = ritmo.context(session);
         var goal = goal(context, metaId);
         var catalog = context.demo() ? demoCatalog : ritmo.database(session, HttpMethod.GET,
@@ -61,6 +65,7 @@ final class AthleteService {
         if (context.demo()) {
             reference = referenceStore(session).path(metaId);
         } else {
+            // Lee en Supabase la referencia que vincula esta meta con el atleta elegido.
             var references = ritmo.database(session, HttpMethod.GET,
                     "/rest/v1/referencias_atleta?meta_id=eq." + metaId + "&select=*", null);
             reference = references.isEmpty() ? json.nullNode() : references.get(0);
@@ -73,15 +78,19 @@ final class AthleteService {
             if (athlete.path("id").asText().equals(reference.path("athlete_id").asText())) {
                 var client = RitmoService.find(context.state(), "usuarios", goal.path("client_id").asText());
                 var today = LocalDate.now(ZoneId.of(client.path("timezone").asText("America/Guayaquil")));
+                // AthleteComparison calcula cada fila; este servicio coordina la llamada.
                 result.set("comparisons", comparison.calculate(athlete, reference, context.state(), metaId, today));
             }
         }
+        // BodyProgress resume las filas para las tarjetas generales de React.
         result.set("summary", BodyProgress.summary(json, result.path("comparisons")));
         return result;
     }
 
+    // Guarda una referencia elegida, comprobando propietario, estado y medidas compatibles.
     void save(HttpSession session, String rawMetaId, JsonNode input) {
         var metaId = AthleteComparison.uuid(rawMetaId);
+        // Carga el usuario autenticado y los datos a los que tiene acceso.
         var context = ritmo.context(session);
         var goal = goal(context, metaId);
         if (!context.user().path("id").asText().equals(goal.path("client_id").asText())) {
@@ -113,6 +122,7 @@ final class AthleteService {
         }
     }
 
+    // Busca la meta dentro de los datos accesibles al usuario; si no existe, devuelve un error.
     private static JsonNode goal(RitmoService.Context context, String metaId) {
         var goal = RitmoService.find(context.state(), "metas", metaId);
         if (goal == null) throw new ApiException(HttpStatus.NOT_FOUND, "Meta no encontrada.");
