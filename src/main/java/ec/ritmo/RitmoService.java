@@ -90,17 +90,19 @@ final class RitmoService {
         var scoped = json.createObjectNode();
         TABLES.forEach(scoped::putArray);
         String id = user.path("id").asText();
-        if (!"cliente".equals(user.path("role").asText())) {
+        boolean trainer = "entrenador".equals(user.path("role").asText());
+        if (!trainer && !"cliente".equals(user.path("role").asText())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Este perfil ya no está disponible.");
         }
         for (var row : rows(state, "usuarios")) {
-            if (id.equals(row.path("id").asText())) array(scoped, "usuarios").add(row);
+            if (id.equals(row.path("id").asText()) || (trainer && "cliente".equals(row.path("role").asText()))) array(scoped, "usuarios").add(row);
         }
         for (var row : rows(state, "metas")) {
             var client = row.path("client_id").asText();
-            if (id.equals(client)) array(scoped, "metas").add(row);
+            if (id.equals(client) || (trainer && find(scoped, "usuarios", client) != null)) array(scoped, "metas").add(row);
         }
         for (var table : TABLES.subList(2, TABLES.size())) {
+            if (trainer && !List.of("indicadores", "mediciones").contains(table)) continue;
             for (var row : rows(state, table)) {
                 if (find(scoped, "metas", row.path("meta_id").asText()) != null) array(scoped, table).add(row);
             }
@@ -110,6 +112,10 @@ final class RitmoService {
 
     void apply(HttpSession session, JsonNode input) {
         var context = context(session);
+        if ("review".equals(input.path("action").asText())) {
+            review(session, input, context);
+            return;
+        }
         if (java.util.Set.of("propose", "activate", "observe").contains(input.path("action").asText())) {
             throw new ApiException("Configura tu meta desde el onboarding automático.");
         }
@@ -133,6 +139,27 @@ final class RitmoService {
         var method = change.row() == null ? HttpMethod.DELETE : change.existing() ? HttpMethod.PATCH : HttpMethod.POST;
         var path = "/rest/v1/" + change.table() + (change.existing() ? "?id=eq." + change.id() : "");
         db.request(method, path, token, change.row());
+    }
+
+    private void review(HttpSession session, JsonNode input, Context context) {
+        if (!"entrenador".equals(context.user.path("role").asText()))
+            throw new ApiException(HttpStatus.FORBIDDEN, "Solo el entrenador administrador revisa metas.");
+        var id = AthleteComparison.uuid(input.path("meta_id").asText());
+        var goal = find(context.state, "metas", id);
+        if (goal == null) throw new ApiException(HttpStatus.NOT_FOUND, "Meta no encontrada.");
+        if (!"activa".equals(goal.path("status").asText())) throw new ApiException("Solo se revisan metas activas.");
+        String status = input.path("review_status").asText();
+        String note = input.path("observation").asText().strip();
+        if (!List.of("aprobada", "ajustes").contains(status) || note.length() > 2000
+                || ("ajustes".equals(status) && note.isBlank())) throw new ApiException("Indica una revisión válida y el motivo de los ajustes.");
+        if (context.demo) {
+            var row = (ObjectNode) find((ObjectNode) session.getAttribute("demo"), "metas", id);
+            row.put("review_status", status).put("observation", note)
+                    .put("observation_author", context.user.path("id").asText()).put("observation_at", java.time.Instant.now().toString());
+        } else {
+            database(session, HttpMethod.POST, "/rest/v1/rpc/revisar_meta",
+                    Map.of("p_meta_id", id, "p_status", status, "p_observation", note));
+        }
     }
 
     JsonNode database(HttpSession session, HttpMethod method, String path, Object body) {

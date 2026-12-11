@@ -27,7 +27,9 @@ Abre [localhost:3000](http://localhost:3000). Vite se conecta con Spring Boot en
 
 Para actualizar la base, ejecuta primero [006_onboarding_automatico.sql](supabase/migrations/006_onboarding_automatico.sql) si aún falta y después [007_retirar_entrenador_y_sustancias.sql](supabase/migrations/007_retirar_entrenador_y_sustancias.sql), una sola vez. La migración 007 elimina los registros de sustancias y los perfiles de entrenador de public; conserva los datos de los clientes. Si todavía faltan las migraciones de atletas, aplica primero [004](supabase/migrations/004_atletas_referencia.sql) y [005](supabase/migrations/005_catalogo_culturismo.sql).
 
-En una base nueva, ejecuta todos los archivos de `supabase/migrations`, desde 001 hasta 007, en orden. Crea las cuentas en Authentication y sus perfiles en `public.usuarios` con el mismo UUID. El rol del usuario es `cliente`.
+Después aplica `008_entrenador_administrador.sql`, que recupera el rol `entrenador` como administrador de seguimiento. Puede consultar los clientes, sus metas y medidas, aprobar metas activas y solicitar ajustes con una observación. Los hábitos diarios siguen siendo privados. La revisión no bloquea el registro del cliente.
+
+En una base nueva, ejecuta las migraciones 001 a 008 en orden. Crea las cuentas en Authentication y sus perfiles en `public.usuarios` con el mismo UUID. Usa `cliente` para clientes y asigna `entrenador` únicamente desde una sesión administrativa de la base. El panel se abre automáticamente según el rol al iniciar sesión; no hay contraseña predeterminada ni autoasignación de permisos.
 
 Para conectar tu base de datos, crea `.env.local` junto a `pom.xml`:
 
