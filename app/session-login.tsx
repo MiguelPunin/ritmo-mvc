@@ -132,7 +132,7 @@ export default function Login({
               </p>
             )}
           </form>
-          {!configured && (
+          {(
             <>
               <div className="login-divider">
                 <span>CONOCE CÓMO FUNCIONA</span>
@@ -145,8 +145,8 @@ export default function Login({
                   <span className="demo-option-icon">
                     <Activity size={22} />
                   </span>
-                  <strong>Entrar como cliente</strong>
-                  <small>Registra y consulta tus hábitos</small>
+                  <strong>Probar sin cuenta</strong>
+                  <small>Explora RITMO con datos de demostración</small>
                   <ArrowUpRight size={18} />
                 </button>
               </div>

@@ -53,7 +53,6 @@ final class OnboardingService {
                     "p_athlete_id", athleteId, "p_values", values));
             return json.createObjectNode().put("goal_id", id.asText());
         }
-        // Construye todo en una copia y publica el resultado únicamente al finalizar.
         var state = ((ObjectNode) session.getAttribute("demo")).deepCopy();
         var userId = context.user().path("id").asText();
         var today = LocalDate.now(ZoneId.of(context.user().path("timezone").asText("America/Guayaquil")));

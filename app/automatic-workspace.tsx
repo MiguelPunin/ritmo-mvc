@@ -133,6 +133,11 @@ export default function AutomaticWorkspace({
                 : ""}
             </p>
           )}
+          {meta?.review_status && <section className="panel" aria-label="Revisión del entrenador">
+            <h2>Tu entrenador</h2>
+            <p>{meta.review_status === "aprobada" ? "Tu meta fue aprobada." : meta.review_status === "ajustes" ? "Tu entrenador solicita ajustes." : "Tu meta está pendiente de revisión."}</p>
+            {meta.observation && <p className="trainer-note">{meta.observation}</p>}
+          </section>}
           {view === "resumen" &&
             (meta ? (
               <BodyDashboard meta={meta} revision={state.mediciones} />

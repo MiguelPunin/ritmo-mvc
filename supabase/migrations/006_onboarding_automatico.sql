@@ -1,4 +1,3 @@
--- Ejecutar después de 005_catalogo_culturismo.sql.
 begin;
 alter table public.usuarios add column height_cm numeric check(height_cm between 50 and 250);
 alter table public.usuarios add column supervision_enabled boolean not null default false;
@@ -16,13 +15,11 @@ create unique index medida_atleta_corporal_unica on public.medidas_atleta(athlet
 alter table public.metas drop constraint metas_type_check;
 alter table public.metas add constraint metas_type_check
   check(type in ('BAJAR_PESO','GANAR_MASA','DEFINIR','RECOMPOSICION','MEJORAR_FUERZA','MANTENER_HABITOS'));
--- Una medida inicial que ya coincide con la referencia es válida.
 do $$ declare c record; begin
   for c in select conname from pg_constraint where conrelid='public.indicadores'::regclass
     and contype='c' and pg_get_constraintdef(oid) like '%target <> initial%' loop
     execute format('alter table public.indicadores drop constraint %I',c.conname);
   end loop;
-  -- La unicidad de la meta activa se conserva. El historial puede compartir el día de transición.
   for c in select conname from pg_constraint where conrelid='public.metas'::regclass and contype='x' loop
     execute format('alter table public.metas drop constraint %I',c.conname);
   end loop;
@@ -42,7 +39,6 @@ language sql stable security definer set search_path=public as $$
   select p_id=auth.uid() or es_entrenador_de(p_id)
     or exists(select 1 from usuarios where id=auth.uid() and trainer_id=p_id)
 $$;
--- El entrenador consulta medidas básicas, sin declaraciones privadas de hábitos.
 do $$ declare t text; begin
   foreach t in array array['ejercicios','alimentos','suenos','sustancias'] loop
     execute format('drop policy lectura on public.%I',t);
@@ -137,7 +133,6 @@ begin
       values(u.id,p_type,initial_date,initial_date+365) returning * into m;
   end if;
   if least(m.start_date,initial_date)+366<initial_date then raise exception 'El periodo de la meta anterior terminó'; end if;
-  -- Conversión de una propuesta o meta anterior sin borrar sus registros.
   update metas set type=p_type,start_date=least(m.start_date,initial_date),
     end_date=least(least(m.start_date,initial_date)+366,greatest(m.end_date,initial_date+90)) where id=m.id;
   for a in select * from medidas_atleta where athlete_id=p_athlete_id and measure_key is not null loop

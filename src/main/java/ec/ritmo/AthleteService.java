@@ -29,7 +29,6 @@ final class AthleteService {
             demoCatalog = json.readTree(source);
         }
     }
-
     JsonNode catalog(HttpSession session) {
         var context = ritmo.context(session);
         if (!"cliente".equals(context.user().path("role").asText())) {
@@ -79,7 +78,6 @@ final class AthleteService {
         result.set("summary", BodyProgress.summary(json, result.path("comparisons")));
         return result;
     }
-
     void save(HttpSession session, String rawMetaId, JsonNode input) {
         var metaId = AthleteComparison.uuid(rawMetaId);
         var context = ritmo.context(session);
@@ -107,12 +105,10 @@ final class AthleteService {
         if (context.demo()) {
             referenceStore(session).set(metaId, reference);
         } else {
-            // La función SQL bloquea la meta y guarda la selección en una sola transacción.
             ritmo.database(session, HttpMethod.POST, "/rest/v1/rpc/seleccionar_atleta",
                     Map.of("p_meta_id", metaId, "p_athlete_id", athleteId, "p_bindings", bindings));
         }
     }
-
     private static JsonNode goal(RitmoService.Context context, String metaId) {
         var goal = RitmoService.find(context.state(), "metas", metaId);
         if (goal == null) throw new ApiException(HttpStatus.NOT_FOUND, "Meta no encontrada.");

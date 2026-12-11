@@ -1,4 +1,3 @@
--- Ejecutar después de 002_datos_cliente_y_rutina.sql.
 begin;
 alter table public.metas drop constraint metas_status_check;
 alter table public.metas add constraint metas_status_check

@@ -1,62 +1,99 @@
-# Ritmo · Seguimiento corporal
+# RITMO · Seguimiento corporal y hábitos
 
-Proyecto de Ingeniería Web de Miguel Andrés Punin.
+Aplicación MVC de Miguel Andrés Punin para comparar las medidas corporales de un cliente con un atleta de referencia y dar seguimiento a su evolución.
 
-Ritmo usa React con Vite, Spring Boot y Supabase PostgreSQL. El cliente configura su objetivo, estatura, peso, atleta de referencia y cinco medidas corporales. Al terminar obtiene la comparación y sus indicadores de progreso.
+**Aplicación pública:** [ritmo-mvc.onrender.com](https://ritmo-mvc.onrender.com) · **Código:** [MiguelPunin/ritmo-mvc](https://github.com/MiguelPunin/ritmo-mvc)
 
-## Ejecutar en desarrollo
+## Probar la aplicación
 
-Requisitos: Node.js 22.13 o superior y JDK 17 o superior. El repositorio incluye Maven Wrapper.
+Abre la aplicación y selecciona **Probar sin cuenta**. La demostración utiliza datos ficticios y guarda los cambios únicamente en tu sesión; no consulta ni modifica los datos reales de otros usuarios. Puedes configurar una meta, elegir un atleta, registrar medidas y consultar el progreso. Cierra sesión para salir de la demostración.
 
-En PowerShell, desde la carpeta del proyecto, inicia el backend:
+Las cuentas reales acceden con correo y contraseña. El panel se abre según el rol: cliente o entrenador administrador. No se incluyen contraseñas ni cuentas administrativas públicas.
+
+## Funciones
+
+### Cliente
+
+- Configuración inicial de objetivo, estatura, atleta y seis medidas: peso, pecho, brazo, cintura, muslo y pantorrilla.
+- Comparación entre la medida inicial, la última medición y la referencia del atleta.
+- Porcentaje de avance y proyección según el ritmo observado.
+- Registro e historial de medidas, ejercicio, alimentación y sueño.
+- Consulta de la revisión y las observaciones del entrenador.
+
+### Entrenador administrador
+
+- Búsqueda de clientes y consulta de metas activas e históricas.
+- Revisión de medidas y progreso, aprobación de metas activas y solicitud de ajustes con una observación.
+- Resumen de clientes, metas activas y revisiones pendientes.
+- **Clientes que superan el 80 %:** cuenta clientes únicos cuyo progreso general en una meta activa y configurada es mayor que 80. Exactamente 80 % no cuenta. Una consulta fallida muestra “No disponible”.
+
+La revisión del entrenador es de acompañamiento: no bloquea el acceso ni los registros del cliente. Los registros diarios de ejercicio, alimentación y sueño permanecen privados del cliente.
+
+## Arquitectura
+
+| Parte | Tecnología y responsabilidad |
+| --- | --- |
+| Interfaz | React, TypeScript y Vite |
+| Controlador | Spring Boot: rutas HTTP y sesión |
+| Lógica de negocio | Servicios Java: validación, comparación y progreso |
+| Persistencia | PostgreSQL y API REST de Supabase |
+| Autenticación | Supabase Auth, con sesión en el backend |
+| Publicación | Docker en Render; Spring Boot sirve la interfaz y `/api` desde el mismo dominio |
+
+El proyecto accede a Supabase con su API REST; no usa JPA. En desarrollo, Vite reenvía `/api` al backend local.
+
+## Ejecución local desde Visual Studio Code
+
+Requisitos: Node.js 22.13 o superior, npm y JDK 17 o superior. El repositorio incluye Maven Wrapper.
+
+Abre una terminal en la carpeta que contiene `package.json` y `pom.xml`:
+
+```powershell
+npm.cmd ci
+```
+
+Inicia el backend:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-En otra terminal, desde la misma carpeta:
+En otra terminal de esa misma carpeta:
 
 ```powershell
-npm.cmd ci
 npm.cmd run dev
 ```
 
-Abre [localhost:3000](http://localhost:3000). Vite se conecta con Spring Boot en el puerto 8080. En Linux o macOS usa `./mvnw`. Si falta Java en la terminal, configura `JAVA_HOME` con la carpeta de un JDK instalado.
+Abre [localhost:3000](http://localhost:3000). El backend escucha en el puerto 8080. En macOS o Linux usa `npm` y `./mvnw`.
 
-## Base de datos
-
-Para actualizar la base, ejecuta primero [006_onboarding_automatico.sql](supabase/migrations/006_onboarding_automatico.sql) si aún falta y después [007_retirar_entrenador_y_sustancias.sql](supabase/migrations/007_retirar_entrenador_y_sustancias.sql), una sola vez. La migración 007 elimina los registros de sustancias y los perfiles de entrenador de public; conserva los datos de los clientes. Si todavía faltan las migraciones de atletas, aplica primero [004](supabase/migrations/004_atletas_referencia.sql) y [005](supabase/migrations/005_catalogo_culturismo.sql).
-
-En una base nueva, ejecuta todos los archivos de `supabase/migrations`, desde 001 hasta 007, en orden. Crea las cuentas en Authentication y sus perfiles en `public.usuarios` con el mismo UUID. El rol del usuario es `cliente`.
-
-Para conectar tu base de datos, crea `.env.local` junto a `pom.xml`:
+Sin configurar Supabase puedes usar la demostración. Para utilizar cuentas reales, crea `.env.local` junto a `pom.xml`:
 
 ```dotenv
 SUPABASE_URL=https://TU_PROYECTO.supabase.co
 SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICA
 ```
 
-Obtén la URL y la clave pública de tu proyecto desde Supabase y configura las cuentas en Authentication. Las credenciales de las cuentas de prueba se comparten por separado; no se publican contraseñas en el repositorio. Reinicia Spring Boot después de cambiar las variables.
+Reinicia el backend después de cambiar las variables. `.env.local` está excluido de Git y del contexto de Docker.
 
-## Flujo del cliente
+## Base de datos y permisos
 
-1. Selecciona bajar de peso, subir masa muscular o recomposición corporal.
-2. Ingresa su estatura en cm y peso en kg.
-3. Elige un atleta.
-4. Ingresa pecho, brazo, cintura, muslo y pantorrilla en cm.
-5. El sistema activa el seguimiento y guarda seis indicadores, seis mediciones iniciales y la referencia elegida en una sola transacción.
+Para una base nueva, ejecuta las migraciones SQL de `supabase/migrations` desde `001_ritmo.sql` hasta `008_entrenador_administrador.sql`, en orden y una sola vez. En una base existente aplica únicamente las que falten. La migración 007 retira el modelo anterior del entrenador y sustancias; la 008 restaura el entrenador como administrador de seguimiento.
 
-Las metas anteriores conservan sus registros. Una propuesta o meta activa anterior puede completar el nuevo onboarding. Una solicitud repetida con el mismo identificador devuelve la misma meta y conserva una única configuración.
+Crea las cuentas en Supabase Authentication y sus perfiles en `public.usuarios` con el mismo UUID. Los roles admitidos son `cliente` y `entrenador`. El rol de entrenador se asigna desde una sesión administrativa de la base, nunca desde el navegador.
 
-El cliente puede registrar nuevas medidas desde Registro diario. Una medición para el mismo indicador y fecha actualiza el registro de ese día. Ejercicio, alimentación y sueño están disponibles como registros complementarios.
+| Relación | Cardinalidad |
+| --- | --- |
+| Cuenta de Authentication → Perfil de usuario | Uno a uno |
+| Usuario cliente → Metas | Uno a muchos |
+| Meta → Indicadores y registros diarios | Uno a muchos |
+| Indicador → Mediciones | Uno a muchos |
+| Atleta → Medidas del atleta | Uno a muchos |
+| Meta → Referencia elegida | Uno a uno |
+| Atleta → Referencias elegidas por clientes | Uno a muchos |
 
-## Comparación y proyección
+Las políticas RLS limitan el acceso a las filas según el usuario. El entrenador autorizado consulta clientes, metas y medidas; no puede aprobar una meta desde una cuenta de cliente. La sesión utiliza cookies HttpOnly y SameSite=Lax. En Render la cookie está configurada como Secure y la aplicación usa HTTPS. Las operaciones que modifican datos validan el origen de la solicitud.
 
-El catálogo contiene Arnold Schwarzenegger, Chris Bumstead, Ronnie Coleman, David Laid y Jeff Seid. Sus valores provienen de la tabla del autor del proyecto, son aproximados y se muestran con esa procedencia.
-
-[AthleteComparison.java](src/main/java/ec/ritmo/AthleteComparison.java) calcula en Spring Boot la diferencia entre la medida del atleta y la última medición del cliente. Las unidades y la zona corporal se relacionan automáticamente por identificadores.
-
-[BodyProgress.java](src/main/java/ec/ritmo/BodyProgress.java) calcula el avance por zona:
+## Cálculo del CORE
 
 ```text
 brecha inicial = |referencia − medida inicial|
@@ -64,38 +101,53 @@ brecha actual = |referencia − última medida|
 progreso = (1 − brecha actual / brecha inicial) × 100
 ```
 
-El porcentaje se limita entre 0 y 100. Si la medida inicial ya coincide, esa zona empieza en 100 %. El progreso general es el promedio de las seis zonas, con el mismo peso para cada una.
+El resultado se limita a 0–100. Si la medida inicial coincide con la referencia, el resultado es 100 mientras siga coincidiendo y 0 si se aleja. El progreso general es el promedio de las seis medidas.
 
-La proyección requiere mediciones de fechas distintas. Se calcula la reducción diaria de la brecha entre registros consecutivos. El rango de días usa los ritmos positivos mínimo y máximo observados y supone que esos ritmos se mantienen. Si la última medición se aleja o no cambia, se muestra esa condición y la proyección queda pendiente. Con un único intervalo, ambos extremos del rango coinciden.
+La proyección requiere mediciones de fechas distintas y utiliza la reducción diaria de la brecha. Si la última medición no se acerca a la referencia o la cruza, se informa esa condición en lugar de presentar una proyección como segura. Las estimaciones dependen de mantener el ritmo observado. Las referencias del catálogo son aproximadas y no constituyen objetivos médicos personalizados.
 
-Por ejemplo, una referencia de brazo de 56 cm, inicial de 50 cm y medición de 51 cm siete días después da una brecha de 5 cm, un progreso de 16,67 % y una proyección de 35 días al mismo ritmo.
+## Rutas principales
 
-## Código y rutas
+| Método | Ruta | Función |
+| --- | --- | --- |
+| GET | `/api/session` | Consulta la sesión |
+| POST | `/api/session` | Login, demostración o cierre de sesión |
+| GET | `/api/onboarding` | Catálogo de atletas para el cliente |
+| POST | `/api/onboarding` | Configura el seguimiento |
+| GET | `/api/metas/{metaId}/athlete` | Comparación y progreso de una meta accesible |
+| PUT | `/api/metas/{metaId}/athlete` | Referencia de una meta aún no configurada |
+| POST | `/api/admin` | Registros del cliente o revisión del entrenador según permisos |
 
-- [app/onboarding.tsx](app/onboarding.tsx) contiene los pasos iniciales en React.
-- [app/body-dashboard.tsx](app/body-dashboard.tsx) muestra los resultados calculados por Java.
-- [RitmoController.java](src/main/java/ec/ritmo/RitmoController.java) recibe las solicitudes.
-- [OnboardingService.java](src/main/java/ec/ritmo/OnboardingService.java) valida los datos y solicita la transacción de configuración.
-- [Commands.java](src/main/java/ec/ritmo/Commands.java) valida los registros diarios antes de guardarlos.
-- `GET /api/onboarding` devuelve el catálogo.
-- `POST /api/onboarding` configura el seguimiento.
-- `GET /api/metas/{metaId}/athlete` devuelve la comparación.
+El contador del 80 % reutiliza la comparación calculada por el backend; no necesita una tabla nueva.
 
-## Verificación y producción
+## Verificación
 
 ```powershell
 npm.cmd run check
 npm.cmd run build
-.\mvnw.cmd clean package
-java -jar target/ritmo-mvc-1.0.0.jar
+.\mvnw.cmd -B test
 ```
 
-El JAR sirve la interfaz y la API en [localhost:8080](http://localhost:8080). También se incluye un Dockerfile. Las variables de Supabase deben configurarse en el servidor del despliegue.
+Para comprobar el flujo completo de demostración con el servidor activo:
 
-Las pruebas de Java se ejecutan con `.\mvnw.cmd test`. Para probar una instancia local en modo demostración, ejecuta `npm run test:flujo -- http://localhost:8080`.
+```powershell
+npm.cmd run test:flujo -- http://localhost:8080
+```
 
-[Video de la entrega anterior](https://youtu.be/nrtwgpJnF4k). El video corresponde a una versión anterior del proyecto.
+Las pruebas cubren configuración inicial, comparación, reintentos, permisos del entrenador y separación de sesiones de demostración.
 
-## Seguimiento del avance
+## Producción en Render
 
-El [tablero de Jira](https://migueland2208.atlassian.net/jira/software/projects/RITMO/boards/1) reúne las funciones implementadas, la preparación de la entrega y las mejoras pendientes del Progreso 2. Las actividades se registraron al organizar esta revisión; no representan un historial previo de trabajo en Jira.
+El Dockerfile compila React y Java y ejecuta un único servicio web. Render configura `PORT` y debe recibir las variables de Supabase en Environment; no se incorporan al repositorio.
+
+Configuración utilizada: servicio Docker, plan gratuito, sin disco persistente y sin crear otra base de datos. La rama del servicio puede consultarse en Render Settings. La versión pública debe corresponder al mismo commit revisado en GitHub.
+
+El plan gratuito puede suspender el servicio por inactividad, por lo que la primera visita puede tardar en responder. Los datos reales se guardan en Supabase; los datos de demostración se pierden al cerrar o caducar la sesión o al reiniciar el servidor.
+
+## Organización del código
+
+- `app/`: pantallas de cliente, entrenador y login.
+- `domain/`: tipos y cálculos de la interfaz.
+- `src/main/java/ec/ritmo/`: controlador y servicios Java.
+- `src/test/java/ec/ritmo/`: pruebas del backend.
+- `supabase/migrations/`: estructura, funciones y políticas de PostgreSQL.
+- `docs/examples/`: apuntes de clase; no son migraciones ejecutables.

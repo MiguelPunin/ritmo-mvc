@@ -1,4 +1,3 @@
--- Ejecutar después de 003_cancelar_meta_programada.sql.
 begin;
 
 create table public.atletas (
@@ -64,7 +63,6 @@ end $$;
 revoke all on function public.seleccionar_atleta(uuid,uuid,jsonb) from public,anon;
 grant execute on function public.seleccionar_atleta(uuid,uuid,jsonb) to authenticated;
 
--- Catálogo ficticio para demostrar el cálculo. No son medidas de personas reales.
 insert into public.atletas(id,name,discipline,source) values
  ('aaaaaaaa-0000-4000-8000-000000000001','Alex Rivera','Entrenamiento de fuerza','Atleta ficticio con medidas de ejemplo'),
  ('aaaaaaaa-0000-4000-8000-000000000002','Valentina Cruz','Entrenamiento funcional','Atleta ficticio con medidas de ejemplo'),

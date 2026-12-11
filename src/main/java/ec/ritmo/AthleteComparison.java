@@ -17,7 +17,6 @@ import java.util.UUID;
 import static ec.ritmo.RitmoService.find;
 import static ec.ritmo.RitmoService.rows;
 
-/** Compara medidas equivalentes con la última medición de una meta. */
 @Service
 final class AthleteComparison {
     private final ObjectMapper json;
@@ -25,7 +24,6 @@ final class AthleteComparison {
     AthleteComparison(ObjectMapper json) {
         this.json = json;
     }
-
     ArrayNode validateBindings(JsonNode bindings, JsonNode athlete, ObjectNode state, String metaId) {
         if (!bindings.isArray() || bindings.isEmpty() || bindings.size() > 20) {
             throw new ApiException("Relaciona al menos una medida con un indicador de tu meta.");
@@ -51,7 +49,6 @@ final class AthleteComparison {
         }
         return result;
     }
-
     ArrayNode calculate(JsonNode athlete, JsonNode reference, ObjectNode state, String metaId, LocalDate today) {
         var result = json.createArrayNode();
         for (var measure : athlete.path("medidas_atleta")) {
@@ -80,7 +77,6 @@ final class AthleteComparison {
             if (latest.isEmpty()) continue;
             var current = latest.get().path("value").decimalValue();
             var target = measure.path("value").decimalValue();
-            // Positivo: la referencia es mayor. Negativo: la medición del cliente es mayor.
             var difference = target.subtract(current);
             row.put("initial", indicator.path("initial").decimalValue());
             row.put("progress_percent", BodyProgress.percent(indicator.path("initial").decimalValue(), current, target));
@@ -92,7 +88,6 @@ final class AthleteComparison {
         }
         return result;
     }
-
     private static boolean compatible(JsonNode measure, JsonNode indicator) {
         return Set.of("PESO", "PERIMETRO").contains(indicator.path("kind").asText())
                 && measure.path("kind").asText().equals(indicator.path("kind").asText())

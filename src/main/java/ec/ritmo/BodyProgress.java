@@ -1,9 +1,5 @@
 package ec.ritmo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -11,10 +7,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 
-/** Progreso desde la medida inicial y proyección del ritmo observado, por zona corporal. */
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 final class BodyProgress {
     private BodyProgress() {}
-
     static ObjectNode summary(ObjectMapper json, JsonNode comparisons) {
         var result = json.createObjectNode().putNull("progress_percent").putNull("remaining_percent")
                 .put("status", "insufficient_data").putNull("min_days").putNull("max_days");
@@ -42,7 +40,6 @@ final class BodyProgress {
         else if (crossed) result.put("status", "crossed_reference");
         return result;
     }
-
     static BigDecimal percent(BigDecimal initial, BigDecimal current, BigDecimal target) {
         var initialGap = target.subtract(initial).abs();
         var currentGap = target.subtract(current).abs();
@@ -51,7 +48,6 @@ final class BodyProgress {
                 .multiply(BigDecimal.valueOf(100)).max(BigDecimal.ZERO).min(BigDecimal.valueOf(100))
                 .setScale(2, RoundingMode.HALF_UP);
     }
-
     static ObjectNode projection(ObjectMapper json, List<JsonNode> samples, BigDecimal target) {
         var result = json.createObjectNode().put("status", "insufficient_data").putNull("min_days").putNull("max_days");
         var ordered = samples.stream().sorted(Comparator.comparing(m -> m.path("date").asText())).toList();

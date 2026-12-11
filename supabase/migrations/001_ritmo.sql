@@ -1,4 +1,3 @@
--- Ejecutar una vez en SQL Editor de un proyecto NUEVO de Supabase.
 begin;
 create extension if not exists btree_gist;
 create table public.usuarios (
@@ -61,7 +60,6 @@ create table public.sustancias (
  id uuid primary key default gen_random_uuid(),meta_id uuid not null references public.metas(id),date date not null,
  name text not null check(length(trim(name)) between 1 and 160),amount text not null check(length(trim(amount)) between 1 and 160)
 );
--- Funciones de lectura sin recursión de políticas RLS.
 create function public.puede_ver_cliente(p_client uuid) returns boolean language sql stable security definer set search_path=public as $$
  select p_client=auth.uid() or exists(select 1 from usuarios where id=p_client and trainer_id=auth.uid())
 $$;
@@ -161,7 +159,6 @@ do $$ declare t text; begin
    execute format('create index on public.%I(meta_id,date)',t);
  end loop;
 end $$;
--- Una única transacción: indicadores + activación; el bloqueo serializa activaciones.
 create function public.activar_meta(p_meta jsonb,p_indicadores jsonb) returns void language plpgsql security invoker set search_path=public as $$
 declare m metas; item jsonb;
 begin
@@ -174,7 +171,6 @@ begin
  end loop;
  update metas set status='activa',start_date=(p_meta->>'start_date')::date,end_date=(p_meta->>'end_date')::date,exercise_days=(p_meta->>'exercise_days')::integer,food_days=(p_meta->>'food_days')::integer,sleep_days=(p_meta->>'sleep_days')::integer,sleep_min=(p_meta->>'sleep_min')::numeric,sleep_max=(p_meta->>'sleep_max')::numeric where id=m.id;
 end $$;
--- RLS: ningún dato de cliente es público y nadie puede autoasignarse un rol.
 alter table public.usuarios enable row level security;
 alter table public.metas enable row level security;
 alter table public.indicadores enable row level security;

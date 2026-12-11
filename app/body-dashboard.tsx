@@ -28,7 +28,7 @@ type Result = {
   summary: Summary;
 };
 const fmt = (v: number | null) =>
-  v === null ? "—" : v.toLocaleString("es-EC", { maximumFractionDigits: 1 });
+  v === null ? "—" : v.toLocaleString("es-EC", { maximumFractionDigits: 2 });
 
 function time(p?: Projection) {
   if (p?.status === "reached") return "Referencia alcanzada";

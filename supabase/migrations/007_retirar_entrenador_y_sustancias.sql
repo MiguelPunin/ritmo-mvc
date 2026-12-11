@@ -1,6 +1,3 @@
--- Ejecutar después de 006_onboarding_automatico.sql.
--- Elimina los registros de sustancias y los perfiles de entrenador del esquema public.
--- Las cuentas de Authentication se conservan; los perfiles retirados ya no acceden a Ritmo.
 begin;
 
 create or replace function public.puede_ver_cliente(p_client uuid) returns boolean

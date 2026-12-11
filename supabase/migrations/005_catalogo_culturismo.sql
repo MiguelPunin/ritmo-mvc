@@ -1,11 +1,8 @@
--- Ejecutar después de 004_atletas_referencia.sql.
 begin;
 alter table public.atletas add column selectable boolean not null default true;
 alter table public.atletas add column height_cm numeric check (height_cm > 0 and height_cm < 300);
 alter table public.atletas add column notes text not null default '';
--- Conserva las referencias previas, retirando los perfiles ficticios del selector.
 update public.atletas set selectable=false where id in ('aaaaaaaa-0000-4000-8000-000000000001','aaaaaaaa-0000-4000-8000-000000000002','aaaaaaaa-0000-4000-8000-000000000003');
--- Valores elegidos de la tabla resumen proporcionada para el proyecto.
 insert into public.atletas(id,name,discipline,source,height_cm,notes) values
  ('aaaaaaaa-0000-4000-8000-000000000101','Arnold Schwarzenegger','Golden Era / Clásico','Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.',190,'Peso de competición de referencia: 106,5 kg.'),
  ('aaaaaaaa-0000-4000-8000-000000000102','Chris Bumstead','Classic Physique','Tabla de referencia proporcionada por el autor del proyecto. Medidas aproximadas, sin verificación independiente.',185,'Peso de competición de referencia: 105 kg.'),
@@ -71,6 +68,5 @@ begin
 end $$;
 revoke all on function public.seleccionar_atleta(uuid,uuid,jsonb) from public,anon;
 grant execute on function public.seleccionar_atleta(uuid,uuid,jsonb) to authenticated;
-
 
 commit;

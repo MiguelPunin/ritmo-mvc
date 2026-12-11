@@ -1,4 +1,4 @@
-export type Role = "cliente";
+export type Role = "cliente" | "entrenador";
 export type GoalType =
   | "BAJAR_PESO"
   | "GANAR_MASA"
@@ -46,6 +46,9 @@ export interface TrainingSession {
   groups: (typeof muscleGroups)[number][];
 }
 export interface Meta {
+  review_status?: "pendiente" | "aprobada" | "ajustes";
+  observation?: string;
+  observation_at?: string | null;
   id: string;
   client_id: string;
   type: GoalType;

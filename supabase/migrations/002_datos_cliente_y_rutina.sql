@@ -1,4 +1,3 @@
--- Ejecutar una vez después de 001_ritmo.sql.
 begin;
 
 alter table public.metas

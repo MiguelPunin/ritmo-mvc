@@ -1,4 +1,4 @@
-/* Estilos del onboarding y del seguimiento automático. */
+
 .auto-brand {
   display: flex;
   align-items: center;
@@ -438,3 +438,12 @@
     transition: none;
   }
 }
+.trainer-selection { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0; }
+.trainer-selection label { display: grid; gap: .5rem; flex: 1 1 200px; }
+.trainer-selection input, .trainer-selection select, .trainer-review textarea { width: 100%; padding: .8rem; border: 1px solid #d6dce5; border-radius: .7rem; background: white; color: #162235; font: inherit; }
+.trainer-review { margin-bottom: 1.5rem; }
+.trainer-review textarea { display: block; margin: .6rem 0 1rem; resize: vertical; }
+.trainer-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.trainer-actions button { padding: .8rem 1rem; border-radius: .7rem; background: #18283b; color: white; border: 0; cursor: pointer; }
+.trainer-actions button:disabled { opacity: .5; cursor: default; }
+.trainer-note { white-space: pre-wrap; overflow-wrap: anywhere; }

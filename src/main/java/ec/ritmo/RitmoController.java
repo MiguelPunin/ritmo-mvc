@@ -47,7 +47,10 @@ final class RitmoController {
         synchronized (session) {
             switch (input.path("action").asText()) {
                 case "logout" -> session.invalidate();
-                case "demo" -> service.demo(session, input);
+                case "demo" -> {
+                    service.demo(session, input);
+                    request.changeSessionId();
+                }
                 case "login" -> {
                     service.login(session, input);
                     request.changeSessionId();

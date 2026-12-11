@@ -4,6 +4,7 @@ import type { State, Usuario } from "../domain/types";
 import { request } from "./request";
 import Login from "./session-login";
 import AutomaticWorkspace from "./automatic-workspace";
+import TrainerWorkspace from "./trainer-workspace";
 
 type Session = {
   user: Usuario | null;
@@ -57,13 +58,13 @@ export default function App() {
     );
   return (
     <>
-      <AutomaticWorkspace
+      {data.user.role === "entrenador" ? <TrainerWorkspace user={data.user} state={data.state} onReload={reload} onLogout={() => void session({ action: "logout" })} /> : <AutomaticWorkspace
         key={data.user.id}
         user={data.user}
         state={data.state}
         onReload={reload}
         onLogout={() => void session({ action: "logout" })}
-      />
+      />}
       {error && (
         <p className="form-error" role="alert">
           {error}
